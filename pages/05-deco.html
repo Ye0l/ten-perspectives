@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Maison Doré — Cocktails · Jazz · Nuits Blanches</title>
+<script>document.documentElement.className += ' js';</script>
+<style>
+  :root{
+    --noir:#0b0b0d;
+    --noir-2:#111013;
+    --gold:#c9a55c;
+    --gold-light:#f0d9a0;
+    --gold-deep:#8f6f36;
+    --cream:#efe6d2;
+    --muted:rgba(239,230,210,.56);
+    --line:rgba(201,165,92,.32);
+    --line-soft:rgba(201,165,92,.18);
+    --display:"Didot","Bodoni MT","Playfair Display","Prata","Times New Roman",serif;
+    --body:Georgia,"Times New Roman","Nanum Myeongjo",serif;
+    --pad:clamp(22px,5vw,64px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#17151b 0%,#0b0b0d 52%,#09090b 100%) fixed;color:var(--cream);font-family:var(--body);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  ::selection{background:var(--gold);color:#161310}
+  a:focus-visible,button:focus-visible{outline:1px solid var(--gold-light);outline-offset:4px}
+
+  /* ── Outer frame ────────────────────────── */
+  .frame{position:fixed;inset:14px;border:1px solid rgba(201,165,92,.42);pointer-events:none;z-index:60}
+  .frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,165,92,.16)}
+  .frame::after{content:"";position:absolute;inset:-1px;background:
+    radial-gradient(circle at 0 0,transparent 0 8px,transparent 8px),
+    linear-gradient(var(--gold),var(--gold)) 0 0/14px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 0 0/1px 14px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 100% 100%/14px 1px no-repeat,
+    linear-gradient(var(--gold),var(--gold)) 100% 100%/1px 14px no-repeat;
+    opacity:.9}
+  @media(max-width:560px){.frame{inset:8px}.frame::before{inset:3px}}
+
+  .reveal{will-change:opacity,transform}
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity 1.3s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* ── Topbar ─────────────────────────────── */
+  .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:clamp(24px,3.4vw,38px) clamp(26px,5vw,66px) 10px}
+  .brand{display:flex;align-items:center;gap:13px;text-decoration:none}
+  .mono{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid rgba(201,165,92,.7);color:var(--gold-light);font-family:var(--display);font-size:.88rem;letter-spacing:.06em;box-shadow:inset 0 0 0 3px var(--noir),inset 0 0 0 4px rgba(201,165,92,.34);flex:none}
+  .brand-name{font-family:var(--body);font-size:.7rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold-light)}
+  .top-links{display:flex;align-items:center;gap:clamp(14px,2.6vw,32px);font-family:var(--body);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase}
+  .top-links a{text-decoration:none;color:rgba(239,230,210,.7);padding-bottom:3px;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+  .top-links a:hover{color:var(--gold-light);border-color:var(--gold)}
+  .top-links a.back{color:var(--gold-light);border-bottom-color:var(--line)}
+
+  /* ── Hero ───────────────────────────────── */
+  .hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:clamp(56px,10vh,110px) 22px clamp(70px,11vw,130px)}
+  .hero-rays{position:absolute;left:50%;bottom:-14%;width:min(1600px,180vw);aspect-ratio:2/1;transform:translateX(-50%);background:repeating-conic-gradient(from 270deg at 50% 100%,rgba(201,165,92,.34) 0deg 1deg,transparent 1deg 5deg);-webkit-mask:radial-gradient(circle at 50% 100%,transparent 0 18%,#000 32% 64%,transparent 82%);mask:radial-gradient(circle at 50% 100%,transparent 0 18%,#000 32% 64%,transparent 82%);opacity:.62;z-index:-1;pointer-events:none}
+  .eyebrow{margin:0 0 clamp(22px,3.4vw,36px);font-family:var(--body);font-size:clamp(.6rem,.8vw,.7rem);letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
+  .eyebrow span{margin:0 1em;font-size:.8em;letter-spacing:0;vertical-align:.1em}
+  h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(3.4rem,12.6vw,10.6rem);line-height:.9;letter-spacing:.06em;text-transform:uppercase;color:#e7cd94}
+  h1 .gold{display:inline-block;background:linear-gradient(180deg,#f9edd1 6%,#e6ca90 40%,#c9a55c 64%,#9d7c40 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 26px rgba(201,165,92,.22))}
+  .orn{display:flex;align-items:center;justify-content:center;gap:16px;max-width:440px;margin:clamp(20px,2.8vw,32px) auto}
+  .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(201,165,92,.75))}
+  .orn i:last-child{transform:scaleX(-1)}
+  .orn span{color:var(--gold);font-size:.62rem;line-height:1;letter-spacing:0}
+  .orn.small{max-width:260px;margin:18px auto 0;gap:12px}
+  .tagline{margin:0 0 12px;font-family:var(--body);font-size:clamp(.7rem,1.05vw,.84rem);letter-spacing:.38em;text-transform:uppercase;color:rgba(239,230,210,.9)}
+  .tagline-ko{margin:0 0 clamp(30px,4.4vw,48px);font-family:var(--body);font-size:.8rem;letter-spacing:.14em;color:var(--muted)}
+  .hero-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:14px}
+  .btn{display:inline-block;font-family:var(--body);font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;text-decoration:none;padding:17px 34px 16px;border:1px solid var(--gold);transition:transform .3s ease,background .3s ease,color .3s ease,box-shadow .3s ease}
+  .btn.solid{color:#161310;background:linear-gradient(180deg,#ecd49c,#c9a55c);border-color:#e6cc92;box-shadow:0 14px 36px -14px rgba(201,165,92,.55)}
+  .btn.solid:hover{transform:translateY(-2px);box-shadow:0 20px 44px -14px rgba(201,165,92,.7);background:linear-gradient(180deg,#f7e6bd,#d6b36a)}
+  .btn.ghost{color:var(--gold-light);background:rgba(201,165,92,0)}
+  .btn.ghost:hover{background:rgba(201,165,92,.13);color:#fbeed0}
+
+  /* ── Section headings ───────────────────── */
+  section{position:relative;z-index:1}
+  .sec-head{text-align:center;margin-bottom:clamp(32px,4.6vw,56px)}
+  .sec-kicker{display:block;font-family:var(--body);font-size:.64rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+  .sec-head h2{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(2rem,4.4vw,3.4rem);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-light)}
+  .sec-head p{margin:0;font-style:italic;font-size:clamp(.84rem,1.05vw,.94rem);letter-spacing:.04em;color:var(--muted)}
+
+  /* ── La Carte ───────────────────────────── */
+  .carte{padding:clamp(64px,9vw,124px) var(--pad);border-top:1px solid var(--line-soft)}
+  .menu{max-width:780px;margin:0 auto;border-top:1px solid var(--line)}
+  .menu-item{padding:clamp(18px,2.4vw,26px) 4px;border-bottom:1px solid var(--line-soft)}
+  .mi-top{display:flex;align-items:baseline;gap:14px}
+  .mi-top h3{margin:0;font-family:var(--body);font-weight:400;font-size:clamp(.92rem,1.3vw,1.1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
+  .sig{flex:none;font-family:var(--body);font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);padding:2px 7px 1px;transform:translateY(-2px)}
+  .leader{flex:1;border-bottom:1px dotted rgba(201,165,92,.5);transform:translateY(-4px);min-width:18px}
+  .price{flex:none;font-family:var(--display);font-size:1.15rem;letter-spacing:.04em;color:var(--gold-light)}
+  .price::before{content:"€ ";font-size:.72rem;letter-spacing:.08em;color:var(--gold);opacity:.85}
+  .menu-item p{margin:8px 0 0;font-style:italic;font-size:.82rem;letter-spacing:.03em;color:var(--muted);line-height:1.65}
+  .menu-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;max-width:780px;margin:22px auto 0;font-family:var(--body);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── Le Bar ─────────────────────────────── */
+  .bar{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);background:linear-gradient(180deg,rgba(201,165,92,.055),rgba(201,165,92,.015))}
+  .bar-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(32px,6vw,88px);align-items:center;max-width:1080px;margin:0 auto;padding:clamp(64px,9vw,112px) var(--pad)}
+  .bar-copy .sec-kicker{margin-bottom:12px}
+  .bar-copy h2{margin:0 0 16px;font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-light);line-height:1}
+  .bar-copy>p{margin:0 0 28px;font-size:.9rem;line-height:1.85;color:rgba(239,230,210,.76);max-width:42ch}
+  .hours{margin:0;border-top:1px solid var(--line)}
+  .hours div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--line-soft)}
+  .hours dt{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .hours dd{margin:0;font-family:var(--display);font-size:.92rem;letter-spacing:.1em;color:var(--gold-light)}
+
+  .reserve{position:relative;text-align:center;border:1px solid rgba(201,165,92,.55);padding:clamp(28px,3.6vw,48px) clamp(22px,3vw,40px);background:rgba(11,11,13,.55);box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+  .reserve::before{content:"";position:absolute;inset:6px;border:1px solid rgba(201,165,92,.2);pointer-events:none}
+  .reserve .dia{display:block;color:var(--gold);font-size:.66rem;margin-bottom:16px}
+  .reserve h3{margin:0 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:.07em;color:var(--gold-light);line-height:1.15}
+  .reserve p{margin:0 auto 26px;font-size:.84rem;line-height:1.8;color:var(--muted);max-width:32ch}
+  .reserve .btn{padding:15px 28px 14px;letter-spacing:.22em}
+  .reserve .note{display:block;margin-top:20px;font-family:var(--body);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(239,230,210,.42);line-height:1.9}
+
+  /* ── Citation ───────────────────────────── */
+  .citation{text-align:center;padding:clamp(64px,9vw,120px) var(--pad);max-width:960px;margin-inline:auto}
+  .citation blockquote{margin:0 0 22px;font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(1.5rem,3.2vw,2.7rem);line-height:1.36;letter-spacing:.015em;color:var(--cream);text-wrap:balance}
+  .citation cite{font-style:normal;font-size:.62rem;letter-spacing:.34em;text-transform:uppercase;color:var(--gold)}
+
+  /* ── Footer ─────────────────────────────── */
+  footer{position:relative;z-index:1;text-align:center;padding:clamp(40px,5vw,60px) var(--pad) clamp(54px,6vw,72px);border-top:1px solid var(--line-soft)}
+  .foot-mono{margin:0 auto 14px}
+  .foot-name{margin:0 0 6px;font-family:var(--display);font-size:1.05rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gold-light)}
+  .foot-tag{margin:0 0 22px;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
+  .foot-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 28px;margin-bottom:26px;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase}
+  .foot-links a{text-decoration:none;color:rgba(239,230,210,.7);border-bottom:1px solid transparent;padding-bottom:3px;transition:color .3s,border-color .3s}
+  .foot-links a:hover{color:var(--gold-light);border-color:var(--gold)}
+  .foot-copy{margin:0;font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(239,230,210,.36)}
+
+  @media (max-width:860px){
+    .bar-grid{grid-template-columns:1fr;gap:44px}
+    .bar-copy{text-align:center}
+    .bar-copy>p{margin-inline:auto}
+    .reserve{max-width:460px;margin-inline:auto;width:100%}
+  }
+  @media (max-width:620px){
+    .top-links a:not(.back){display:none}
+    .brand-name{letter-spacing:.24em}
+    .hero-cta{flex-direction:column;align-items:center}
+    .btn{width:min(100%,300px)}
+    .mi-top{flex-wrap:wrap;row-gap:6px}
+    .leader{display:none}
+    .price{margin-left:auto}
+    .sig{order:3}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+    .js .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="frame" aria-hidden="true"></div>
+
+<nav class="top">
+  <a class="brand" href="#top">
+    <span class="mono" aria-hidden="true">MD</span>
+    <span class="brand-name">Maison Doré</span>
+  </a>
+  <div class="top-links">
+    <a href="#carte">La Carte</a>
+    <a href="#bar">Le Bar</a>
+    <a class="back" href="../index.html">← Index</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-rays" aria-hidden="true"></div>
+  <p class="eyebrow"><span>✦</span>Est. 1925 — Paris<span>✦</span></p>
+  <h1>Maison<br><span class="gold">Doré</span></h1>
+  <div class="orn" aria-hidden="true"><i></i><span>◆</span><i></i></div>
+  <p class="tagline">Cocktails · Jazz · Nuits Blanches</p>
+  <p class="tagline-ko" lang="ko">1925년 파리의 밤을, 서울의 밤에.</p>
+  <div class="hero-cta">
+    <a class="btn solid" href="#bar">Réserver une table</a>
+    <a class="btn ghost" href="#carte">Voir la carte</a>
+  </div>
+</header>
+
+<section class="carte" id="carte">
+  <div class="sec-head reveal">
+    <span class="sec-kicker">La Carte</span>
+    <h2>Les Cocktails</h2>
+    <p>Signés au comptoir, servis dans le verre qui leur convient.</p>
+    <div class="orn small" aria-hidden="true"><i></i><span>◆</span><i></i></div>
+  </div>
+
+  <div class="menu reveal">
+    <div class="menu-item">
+      <div class="mi-top">
+        <h3>Le Fumée Dorée</h3>
+        <span class="sig">Signature</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">22</span>
+      </div>
+      <p>Mezcal · crème de pêche · or comestible · fumée de cèdre</p>
+    </div>
+    <div class="menu-item">
+      <div class="mi-top">
+        <h3>Minuit à Paris</h3>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">20</span>
+      </div>
+      <p>Gin · cassis · champagne · citron brûlé</p>
+    </div>
+    <div class="menu-item">
+      <div class="mi-top">
+        <h3>La Rose Noire</h3>
+        <span class="sig">Signature</span>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">21</span>
+      </div>
+      <p>Cognac · rose · poivre long · bitter cacao</p>
+    </div>
+    <div class="menu-item">
+      <div class="mi-top">
+        <h3>L'Heure Bleue</h3>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">19</span>
+      </div>
+      <p>Vodka · violette · yuzu · blanc d'œuf</p>
+    </div>
+    <div class="menu-item">
+      <div class="mi-top">
+        <h3>Le Dernier Train</h3>
+        <span class="leader" aria-hidden="true"></span>
+        <span class="price">23</span>
+      </div>
+      <p>Rye · figue rôtie · noix · bitters maison</p>
+    </div>
+  </div>
+
+  <div class="menu-foot reveal">
+    <span>Servi de 18h à la fermeture</span>
+    <span>Accord mets &amp; cocktails — 52 €</span>
+  </div>
+</section>
+
+<section class="bar" id="bar">
+  <div class="bar-grid">
+    <div class="bar-copy reveal">
+      <span class="sec-kicker">Le Bar</span>
+      <h2>Un salon<br>hors du temps</h2>
+      <p>Derrière une porte de bois sombre, vingt-quatre fauteuils, un piano à queue et une lumière qui hésite entre l'or et la cendre. Ici, on ne se presse pas : le dernier train peut attendre.</p>
+      <dl class="hours">
+        <div><dt>Mardi — Jeudi</dt><dd>18:00 — 01:00</dd></div>
+        <div><dt>Vendredi — Samedi</dt><dd>18:00 — 03:00</dd></div>
+        <div><dt>Dimanche</dt><dd>17:00 — 24:00</dd></div>
+        <div><dt>Lundi</dt><dd>Fermé</dd></div>
+      </dl>
+    </div>
+    <div class="reserve reveal">
+      <span class="dia" aria-hidden="true">✦</span>
+      <h3>Une table<br>vous attend</h3>
+      <p>Les réservations se font par e-mail, au plus tard la veille. Deux services par soirée, dix fauteuils chacun.</p>
+      <a class="btn solid" href="mailto:bonsoir@maisondore.club">Réserver par e-mail</a>
+      <span class="note">Réservations recommandées<br>Tenue élégante appréciée</span>
+    </div>
+  </div>
+</section>
+
+<section class="citation reveal">
+  <blockquote>« Le luxe, ce n'est pas d'avoir plus. C'est d'avoir le temps de remarquer ce que l'on a déjà. »</blockquote>
+  <cite>— Le carnet de la maison, 1948</cite>
+</section>
+
+<footer>
+  <span class="mono foot-mono" aria-hidden="true">MD</span>
+  <p class="foot-name">Maison Doré</p>
+  <p class="foot-tag">Paris · Seoul — depuis 1925</p>
+  <div class="foot-links">
+    <a href="#carte">La Carte</a>
+    <a href="#bar">Le Bar</a>
+    <a href="mailto:bonsoir@maisondore.club">bonsoir@maisondore.club</a>
+    <a href="../index.html">← Retour à l'index</a>
+  </div>
+  <p class="foot-copy">© 2026 Maison Doré — Tous droits réservés</p>
+</footer>
+
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1, rootMargin: '0px 0px -5% 0px' });
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

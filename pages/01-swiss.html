@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>KERN. — Typografie &amp; Raster</title>
+<style>
+  :root{
+    --paper:#f2f0ea;
+    --ink:#111111;
+    --red:#e2231a;
+    --muted:#6f6a61;
+    --line:rgba(17,17,17,.22);
+    --pad:clamp(20px,4vw,56px);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  ::selection{background:var(--red);color:var(--paper)}
+  a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+  /* ── Topbar ─────────────────────────────── */
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:24px;padding:20px var(--pad);border-bottom:1.5px solid var(--ink)}
+  .logo{font-weight:800;font-size:1.08rem;letter-spacing:-.02em;text-decoration:none}
+  .logo i{font-style:normal;color:var(--red)}
+  .nav{display:flex;gap:26px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+  .nav a{text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent;transition:border-color .2s}
+  .nav a:hover{border-color:var(--ink)}
+  .nav a.back{color:var(--red)}
+
+  /* ── Hero ───────────────────────────────── */
+  .hero{position:relative;padding:0 var(--pad);overflow:hidden}
+  .kicker{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.7rem;letter-spacing:.13em;text-transform:uppercase}
+  .kicker span:last-child{color:var(--muted)}
+  h1{margin:0;padding:clamp(22px,3.5vw,44px) 0 clamp(8px,1.5vw,20px);font-size:clamp(3.3rem,12.4vw,11.6rem);line-height:.83;letter-spacing:-.055em;font-weight:700;text-transform:uppercase}
+  h1 .mask{display:block;overflow:hidden;padding-bottom:.02em}
+  h1 .l{display:block}
+  h1 .dot{color:var(--red)}
+  .rot{position:absolute;right:var(--pad);top:54%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .hero-foot{display:grid;grid-template-columns:auto 1fr auto;gap:clamp(16px,3vw,36px);align-items:end;padding:clamp(18px,3vw,34px) 0 clamp(26px,4vw,48px);border-bottom:1.5px solid var(--ink)}
+  .red-sq{width:clamp(40px,5vw,62px);aspect-ratio:1;background:var(--red);display:block}
+  .hero-foot p{margin:0;max-width:48ch;font-size:clamp(.86rem,1.05vw,.98rem);line-height:1.65;text-wrap:pretty}
+  .hero-foot p span{color:var(--muted)}
+  .hero-no{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+  @media (prefers-reduced-motion:no-preference){
+    h1 .l{animation:rise 1s cubic-bezier(.2,.75,.2,1) both}
+    h1 .mask:nth-child(2) .l{animation-delay:.09s}
+    h1 .mask:nth-child(3) .l{animation-delay:.18s}
+    .red-sq{animation:pop .7s .5s cubic-bezier(.2,.9,.3,1.35) both}
+    @keyframes rise{from{transform:translateY(108%)}to{transform:translateY(0)}}
+    @keyframes pop{from{transform:scale(0) rotate(-8deg)}to{transform:scale(1) rotate(0)}}
+  }
+
+  /* ── Meta strip ─────────────────────────── */
+  .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px var(--pad);border-bottom:1.5px solid var(--ink)}
+  .meta div{display:flex;gap:10px;align-items:baseline}
+  .meta b{color:var(--red);font-size:.7rem;letter-spacing:.08em}
+  .meta span{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase}
+
+  /* ── Arbeiten ───────────────────────────── */
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:clamp(36px,6vw,76px) var(--pad) 14px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+  .sec-head h2{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.14em}
+  .sec-head span{color:var(--muted)}
+  .work-list{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+  .work-list li{border-bottom:1px solid var(--ink)}
+  .work-list a{display:grid;grid-template-columns:52px minmax(0,1.5fr) minmax(0,1fr) auto 26px;gap:16px;align-items:baseline;padding:clamp(14px,2vw,24px) var(--pad);text-decoration:none;transition:background .28s ease,color .28s ease;background:var(--paper);color:var(--ink)}
+  .work-list .n{font-size:.7rem;letter-spacing:.1em;color:var(--red)}
+  .work-list .t{font-size:clamp(1.45rem,3.4vw,2.9rem);font-weight:600;letter-spacing:-.035em;line-height:1.02}
+  .work-list .c{font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);transition:color .28s}
+  .work-list .y{font-size:.78rem;letter-spacing:.08em;color:var(--muted);transition:color .28s}
+  .work-list .ar{justify-self:end;font-size:1rem;transition:transform .28s}
+  .work-list a:hover,.work-list a:focus-visible{background:var(--ink);color:var(--paper)}
+  .work-list a:hover .c,.work-list a:hover .y,.work-list a:focus-visible .c,.work-list a:focus-visible .y{color:rgba(242,240,234,.62)}
+  .work-list a:hover .ar,.work-list a:focus-visible .ar{transform:translate(4px,-4px)}
+
+  /* ── Manifest ───────────────────────────── */
+  .manifest{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;background:var(--red);color:var(--paper);padding:clamp(64px,10vw,132px) var(--pad)}
+  .manifest-meta{grid-column:1/4;display:flex;flex-direction:column;gap:8px;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+  .manifest-meta span:last-child{opacity:.7}
+  .manifest-body{grid-column:4/13}
+  .manifest-big{margin:0;font-size:clamp(1.9rem,4.4vw,4.3rem);line-height:1.03;letter-spacing:-.04em;font-weight:600;max-width:19ch;text-wrap:balance}
+  .manifest-ko{margin:clamp(20px,3vw,34px) 0 0;font-size:clamp(.88rem,1.1vw,1rem);line-height:1.85;opacity:.86;word-break:keep-all}
+  .manifest-stats{display:flex;flex-wrap:wrap;gap:clamp(28px,5vw,72px);margin:clamp(40px,6vw,72px) 0 0;padding-top:16px;border-top:1px solid rgba(242,240,234,.45)}
+  .manifest-stats div{display:flex;flex-direction:column;gap:6px}
+  .manifest-stats dt{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+  .manifest-stats dd{margin:0;font-size:clamp(1.7rem,2.6vw,2.5rem);font-weight:600;letter-spacing:-.04em;line-height:1}
+
+  /* ── Footer ─────────────────────────────── */
+  .foot{background:var(--ink);color:var(--paper);padding:clamp(48px,7vw,88px) var(--pad) 24px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:16px;row-gap:36px}
+  .foot-logo{grid-column:1/7;font-size:clamp(3.4rem,9vw,8.4rem);font-weight:800;letter-spacing:-.06em;line-height:.78;display:flex;align-items:flex-end;gap:.05em}
+  .foot-logo i{display:inline-block;width:.16em;height:.16em;background:var(--red);margin-bottom:.06em}
+  .foot-col{display:flex;flex-direction:column;gap:6px;font-size:.82rem;line-height:1.6}
+  .foot-col:nth-of-type(2){grid-column:8/11}
+  .foot-col:nth-of-type(3){grid-column:11/13}
+  .foot-col h4{margin:0 0 8px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,240,234,.55)}
+  .foot-col a{text-decoration:none;border-bottom:1px solid rgba(242,240,234,.35);padding-bottom:1px;transition:border-color .2s;width:fit-content}
+  .foot-col a:hover{border-color:var(--paper)}
+  .foot-base{grid-column:1/13;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;padding-top:16px;border-top:1px solid rgba(242,240,234,.22);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(242,240,234,.62)}
+  .foot-base a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(242,240,234,.4);padding-bottom:1px}
+  .foot-base a:hover{border-color:var(--paper)}
+
+  /* ── Responsive ─────────────────────────── */
+  @media(max-width:900px){
+    .rot{display:none}
+    .nav a:not(.back){display:none}
+    .meta{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+    .work-list a{grid-template-columns:34px minmax(0,1fr) 22px;row-gap:6px}
+    .work-list .t{grid-column:2/4;grid-row:1}
+    .work-list .n{grid-row:1}
+    .work-list .c{grid-column:2/3;grid-row:2}
+    .work-list .y{grid-column:3/4;grid-row:2;justify-self:end;text-align:right}
+    .work-list .ar{display:none}
+    .manifest-meta{grid-column:1/13;flex-direction:row;gap:16px;margin-bottom:28px}
+    .manifest-body{grid-column:1/13}
+    .foot-logo{grid-column:1/13}
+    .foot-col:nth-of-type(2){grid-column:1/7}
+    .foot-col:nth-of-type(3){grid-column:7/13}
+  }
+  @media(max-width:560px){
+    .kicker span:last-child{display:none}
+    .hero-foot{grid-template-columns:auto 1fr;row-gap:14px}
+    .hero-no{grid-column:2/3;justify-self:end}
+    .meta span{font-size:.68rem;letter-spacing:.08em}
+    .foot-col:nth-of-type(2),.foot-col:nth-of-type(3){grid-column:1/13}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <a class="logo" href="#top">KERN<i>.</i></a>
+  <div class="nav">
+    <a href="#arbeiten">Arbeiten</a>
+    <a href="#haltung">Haltung</a>
+    <a href="#kontakt">Kontakt</a>
+    <a class="back" href="../index.html">← Index</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="kicker">
+    <span>01 — Typografie &amp; Raster</span>
+    <span>Zürich · Seoul · New York</span>
+  </div>
+
+  <h1>
+    <span class="mask"><span class="l">Form</span></span>
+    <span class="mask"><span class="l">folgt</span></span>
+    <span class="mask"><span class="l">Funktion<span class="dot">.</span></span></span>
+  </h1>
+
+  <span class="rot" aria-hidden="true">International Typographic Style — seit 1998</span>
+
+  <div class="hero-foot">
+    <span class="red-sq" aria-hidden="true"></span>
+    <p>Wir gestalten Systeme, die man nicht sieht — nur spürt. Schrift, Raster, Raum.<br><span lang="ko">보이지 않지만 느껴지는 질서를 설계합니다.</span></p>
+    <span class="hero-no">01 / 10</span>
+  </div>
+</header>
+
+<section class="meta" aria-label="Prinzipien">
+  <div><b>01</b><span>Haltung</span></div>
+  <div><b>02</b><span>Raster</span></div>
+  <div><b>03</b><span>Schrift</span></div>
+  <div><b>04</b><span>Raum</span></div>
+</section>
+
+<section id="arbeiten">
+  <div class="sec-head">
+    <h2>Arbeiten</h2>
+    <span>Auswahl 2019—2026 / 05</span>
+  </div>
+  <ol class="work-list">
+    <li>
+      <a href="#top">
+        <span class="n">01</span>
+        <span class="t">Helvetica Now</span>
+        <span class="c">Marke &amp; Type Specimen</span>
+        <span class="y">2025</span>
+        <span class="ar" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="n">02</span>
+        <span class="t">Grid Systems</span>
+        <span class="c">Ausstellung, Museum für Gestaltung</span>
+        <span class="y">2024</span>
+        <span class="ar" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="n">03</span>
+        <span class="t">Raster 12</span>
+        <span class="c">Editorial Design, Quarterly</span>
+        <span class="y">2024</span>
+        <span class="ar" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="n">04</span>
+        <span class="t">Norm &amp; Form</span>
+        <span class="c">Corporate Identity</span>
+        <span class="y">2023</span>
+        <span class="ar" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="n">05</span>
+        <span class="t">Rot ist eine Haltung</span>
+        <span class="c">Plakatserie, 12 Blätter</span>
+        <span class="y">2022</span>
+        <span class="ar" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  </ol>
+</section>
+
+<section class="manifest" id="haltung" aria-label="Haltung">
+  <div class="manifest-meta">
+    <span>Haltung</span>
+    <span>05 / 10</span>
+  </div>
+  <div class="manifest-body">
+    <p class="manifest-big">Gute Gestaltung ist unsichtbar. Sie ordnet, ohne zu schreien.</p>
+    <p class="manifest-ko" lang="ko">좋은 디자인은 보이지 않습니다. 소리치지 않고 질서를 만듭니다.</p>
+    <dl class="manifest-stats">
+      <div><dt>Spalten</dt><dd>12</dd></div>
+      <div><dt>Schrift</dt><dd>1</dd></div>
+      <div><dt>Dekoration</dt><dd>0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<footer class="foot" id="kontakt">
+  <div class="foot-logo" aria-label="KERN.">KERN<i></i></div>
+  <div class="foot-col">
+    <h4>Kontakt</h4>
+    <a href="mailto:hello@kern.studio">hello@kern.studio</a>
+    <span>+41 44 000 00 00</span>
+  </div>
+  <div class="foot-col">
+    <h4>Studio</h4>
+    <span>Zürich — Löwenstrasse 12</span>
+    <span>Seoul — 성수동 2가</span>
+  </div>
+  <div class="foot-base">
+    <span>© 2026 KERN. Typografie &amp; Raster</span>
+    <a href="../index.html">← Zurück zum Index</a>
+  </div>
+</footer>
+
+</body>
+</html>

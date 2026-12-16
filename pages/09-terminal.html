@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>tty.sys — guest@kaster:~</title>
+<style>
+  :root{
+    --bg:#030805;
+    --screen:#040c08;
+    --green:#5cff8f;
+    --bright:#9dffbd;
+    --text:#b6f2cb;
+    --dim:#4f9469;
+    --muted:#356b4b;
+    --amber:#ffb000;
+    --cyan:#57e6ff;
+    --red:#ff6b6b;
+    --line:rgba(92,255,143,.24);
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;min-height:100vh;background:radial-gradient(110% 80% at 50% 0%,#0a1c11 0%,#040b07 45%,#020503 100%) fixed;color:var(--text);font-family:var(--mono);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  ::selection{background:var(--green);color:#03110a}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+
+  .scan{position:fixed;inset:0;z-index:70;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.26) 0 1px,transparent 1px 3px);opacity:.6}
+  .scan::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+
+  .crt{width:min(1060px,100% - 28px);margin-inline:auto;padding:clamp(14px,2.6vw,30px) 0 26px}
+  .window{position:relative;border:1px solid rgba(92,255,143,.34);border-radius:12px;overflow:hidden;background:rgba(4,12,8,.86);box-shadow:0 0 0 1px rgba(0,0,0,.65),0 34px 90px -24px rgba(0,0,0,.9),0 0 90px -24px rgba(92,255,143,.28),inset 0 0 110px rgba(92,255,143,.045)}
+
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(92,255,143,.055);font-size:.7rem;color:var(--dim);letter-spacing:.05em}
+  .dots{display:flex;gap:6px;flex:none}
+  .dots i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(92,255,143,.5);display:block}
+  .dots i:nth-child(1){background:rgba(255,107,107,.75);border-color:rgba(255,107,107,.8)}
+  .dots i:nth-child(2){background:rgba(255,176,0,.75);border-color:rgba(255,176,0,.8)}
+  .dots i:nth-child(3){background:rgba(92,255,143,.75);border-color:rgba(92,255,143,.8)}
+  .bar-title{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .back{flex:none;color:var(--green);text-decoration:none;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid rgba(92,255,143,.45);padding-bottom:1px;transition:color .2s,border-color .2s,text-shadow .2s}
+  .bar .back:hover{color:#fff;border-color:#fff;text-shadow:0 0 10px rgba(92,255,143,.8)}
+
+  .screen{padding:clamp(18px,3.2vw,38px) clamp(16px,3vw,36px) clamp(20px,3vw,34px)}
+
+  /* ── Boot ───────────────────────────────── */
+  .boot{margin:0 0 18px;font-size:.78rem;line-height:1.85;color:var(--dim)}
+  .boot p{margin:0}
+  .boot p:last-child{color:var(--text)}
+  body.booting .content{visibility:hidden}
+  body.booting .boot{min-height:9.3em}
+
+  .banner{margin:0;padding:0 0 4px;font-family:var(--mono);font-size:clamp(4.6px,2.2vw,17px);line-height:1.12;white-space:pre;color:var(--green);text-shadow:0 0 10px rgba(92,255,143,.55),0 0 34px rgba(92,255,143,.22);overflow-x:auto;scrollbar-width:none}
+  .banner::-webkit-scrollbar{display:none}
+
+  .sysline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;margin:16px 0 26px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  .sysline b{color:var(--bright);font-weight:600}
+
+  /* ── Terminal content ───────────────────── */
+  .cmdline{margin:22px 0 6px;font-size:.86rem;color:var(--green);letter-spacing:.01em}
+  .content>.cmdline:first-of-type{margin-top:0}
+  .cmdline .user{color:var(--bright)}
+  .cmdline .sym{color:var(--dim)}
+  .cmdline .path{color:var(--cyan)}
+  .cmdline .cmd{color:#eafff1}
+
+  .out{margin:0 0 4px;font-size:.87rem;line-height:1.8;color:var(--text);max-width:82ch;white-space:pre-wrap;overflow-wrap:anywhere}
+  .out.dim{color:var(--dim)}
+  .out.warn{color:var(--amber)}
+  .out.err{color:var(--red)}
+  .out strong{color:#eafff1;font-weight:700}
+  .out .amber{color:var(--amber)}
+  .tlink{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(87,230,255,.4);transition:color .2s,border-color .2s}
+  .tlink:hover{color:var(--amber);border-color:var(--amber)}
+
+  .ls{display:flex;flex-direction:column;gap:2px;margin:4px 0 0}
+  .ls-row{display:grid;grid-template-columns:104px 178px minmax(0,1fr);gap:2px 14px;align-items:baseline;padding:5px 9px;margin:0 -9px;text-decoration:none;font-size:.86rem;color:var(--text);border-left:2px solid transparent;transition:background .15s,color .15s,border-color .15s}
+  .ls-row .perm{color:var(--muted);font-size:.78rem}
+  .ls-row .name{color:var(--bright);transition:color .15s}
+  .ls-row .note{color:var(--dim);font-size:.8rem}
+  .ls-row:hover{background:rgba(92,255,143,.11);border-left-color:var(--green)}
+  .ls-row:hover .name{color:#fff}
+  .ls-row:hover .note{color:var(--text)}
+
+  .status{display:flex;flex-direction:column;margin:4px 0 0;max-width:760px}
+  .status>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;padding:5px 0;border-bottom:1px dashed rgba(92,255,143,.16);font-size:.84rem}
+  .status>div:last-child{border-bottom:0}
+  .status .k{color:var(--dim)}
+  .status .v{color:var(--text)}
+  .led{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-right:8px;animation:blinkdot 1.8s ease-in-out infinite;vertical-align:0}
+  @keyframes blinkdot{50%{opacity:.3}}
+
+  /* ── Prompt ─────────────────────────────── */
+  .prompt-form{display:flex;align-items:center;gap:8px;margin-top:28px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(92,255,143,.04);transition:border-color .2s,box-shadow .2s}
+  .prompt-form:focus-within{border-color:rgba(92,255,143,.6);box-shadow:0 0 0 3px rgba(92,255,143,.1),0 0 26px -8px rgba(92,255,143,.45)}
+  .ps1{flex:none;font-size:.84rem;white-space:nowrap}
+  .ps1 .user{color:var(--bright)}
+  .ps1 .sym{color:var(--dim)}
+  .ps1 .path{color:var(--cyan)}
+  .ps-input{flex:1;min-width:40px;background:transparent;border:0;outline:none;color:#eafff1;font-family:var(--mono);font-size:.86rem;line-height:1.6;caret-color:var(--green);padding:2px 0}
+  .ps-input::placeholder{color:var(--muted)}
+
+  .output{margin:0}
+  .output .cmdline{margin-top:18px}
+  .hint{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0 0;font-size:.7rem;color:var(--dim)}
+  .chip{font-family:var(--mono);font-size:.68rem;color:var(--bright);background:rgba(92,255,143,.08);border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+  .chip:hover{background:var(--green);color:#03110a;border-color:var(--green)}
+
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 22px;margin-top:14px;padding:0 4px;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .foot a{color:var(--dim);text-decoration:none;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+  .foot a:hover{color:var(--green);border-color:var(--green)}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* ── Responsive ─────────────────────────── */
+  @media(max-width:700px){
+    body{font-size:14px}
+    .ls-row{grid-template-columns:88px minmax(0,1fr);row-gap:1px}
+    .ls-row .note{grid-column:2/3;font-size:.75rem}
+    .status>div{grid-template-columns:118px minmax(0,1fr);font-size:.8rem}
+    .bar-title{text-align:left}
+  }
+  @media(max-width:480px){
+    .bar-title{display:none}
+    .bar{justify-content:space-between}
+    .bar .back{margin-left:auto}
+    .ps1{display:none}
+    .boot{font-size:.72rem}
+    .prompt-form{padding:9px 10px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+
+<div class="scan" aria-hidden="true"></div>
+
+<div class="crt" id="top">
+  <div class="window">
+    <div class="bar">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="bar-title">tty.sys — guest@kaster: ~ — 80×24</span>
+      <a class="back" href="../index.html">← Index</a>
+    </div>
+
+    <div class="screen">
+      <div class="boot" id="boot" aria-hidden="true">
+        <p>booting tty.sys kernel 0.9.8 ...</p>
+        <p>[ OK ] mounting /dev/curiosity</p>
+        <p>[ OK ] starting narrative daemon</p>
+        <p>[ OK ] listening on port 8080</p>
+        <p>last login: just now from 127.0.0.1</p>
+      </div>
+
+      <div class="content" id="content">
+        <h1 class="sr-only">tty.sys — hyunwoo “kaster” lim, creative developer &amp; occasional sysadmin</h1>
+        <pre class="banner" aria-hidden="true">████████╗████████╗██╗   ██╗    ███████╗██╗   ██╗███████╗
+╚══██╔══╝╚══██╔══╝╚██╗ ██╔╝    ██╔════╝╚██╗ ██╔╝██╔════╝
+   ██║      ██║    ╚████╔╝     ███████╗ ╚████╔╝ ███████╗
+   ██║      ██║     ╚██╔╝      ╚════██║  ╚██╔╝  ╚════██║
+   ██║      ██║      ██║    ██╗███████║   ██║   ███████║
+   ╚═╝      ╚═╝      ╚═╝    ╚═╝╚══════╝   ╚═╝   ╚══════╝</pre>
+
+        <div class="sysline">
+          <span>tty.sys v0.9.8 — stable</span>
+          <span>uptime: 11,322 days</span>
+          <span>Seoul · <b id="clock">--:--:--</b> KST</span>
+        </div>
+
+        <p class="cmdline"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span> <span class="cmd">whoami</span></p>
+        <p class="out"><strong>hyunwoo “kaster” lim</strong> — creative developer &amp; occasional sysadmin.</p>
+        <p class="out dim">I build fast, strange interfaces at the edge of design and systems. Currently taking on one or two projects for Q1 2026.</p>
+
+        <p class="cmdline"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span> <span class="cmd">ls ./projects</span></p>
+        <div class="ls">
+          <a class="ls-row" href="#top">
+            <span class="perm">drwxr-xr-x</span>
+            <span class="name">lumen-audio/</span>
+            <span class="note"># spatial audio ui — 2025</span>
+          </a>
+          <a class="ls-row" href="#top">
+            <span class="perm">drwxr-xr-x</span>
+            <span class="name">raw-block/</span>
+            <span class="note"># neo-brutalist design mob — 2024</span>
+          </a>
+          <a class="ls-row" href="#top">
+            <span class="perm">drwxr-xr-x</span>
+            <span class="name">quiet-issue/</span>
+            <span class="note"># editorial engine — 2024</span>
+          </a>
+          <a class="ls-row" href="#top">
+            <span class="perm">drwxr-xr-x</span>
+            <span class="name">synth-neon/</span>
+            <span class="note"># night drive radio — 2023</span>
+          </a>
+        </div>
+
+        <p class="cmdline"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span> <span class="cmd">cat stack.txt</span></p>
+        <p class="out">TypeScript · Rust · WebGL · CSS (all of it) · Figma · <span class="amber">too much tea</span></p>
+        <p class="out dim">recent obsessions: text-mode interfaces, procedural type, and keeping a 60 fps page under 20 KB.</p>
+
+        <p class="cmdline"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span> <span class="cmd">./status --now</span></p>
+        <div class="status">
+          <div><span class="k">availability</span><span class="v"><i class="led" aria-hidden="true"></i>open for freelance — Q1 2026</span></div>
+          <div><span class="k">location</span><span class="v">Seoul, KR (KST)</span></div>
+          <div><span class="k">currently</span><span class="v">shipping small, sharp things</span></div>
+          <div><span class="k">editor</span><span class="v">nvim, tmux, a kettle that takes its time</span></div>
+        </div>
+
+        <p class="cmdline"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span> <span class="cmd">cat contact.txt</span></p>
+        <p class="out">mail: <a class="tlink" href="mailto:hello@tty.sys">hello@tty.sys</a> · github: <a class="tlink" href="#top">@kaster</a> · are.na: <a class="tlink" href="#top">kaster</a></p>
+
+        <form class="prompt-form" id="promptForm" autocomplete="off">
+          <label class="ps1" for="cmdInput"><span class="user">guest@kaster</span><span class="sym">:</span><span class="path">~</span><span class="sym">$</span></label>
+          <input class="ps-input" id="cmdInput" name="cmd" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="type help and press enter" aria-label="Terminal command">
+        </form>
+
+        <div class="output" id="output" aria-live="polite"></div>
+
+        <p class="hint">try:
+          <button class="chip" type="button" data-cmd="help">help</button>
+          <button class="chip" type="button" data-cmd="cat about.txt">cat about.txt</button>
+          <button class="chip" type="button" data-cmd="ls">ls</button>
+          <button class="chip" type="button" data-cmd="sudo">sudo</button>
+          <button class="chip" type="button" data-cmd="echo hello, world">echo hello, world</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>tty.sys © 2026 — hand-typed, no frameworks</span>
+    <span>for the portal: <a href="../index.html">← back to index</a></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body = document.body;
+  var boot = document.getElementById('boot');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bootLines = Array.prototype.slice.call(boot.querySelectorAll('p')).map(function(p){ return p.textContent; });
+
+  function finishBoot(){ body.classList.remove('booting'); }
+
+  if (!reduced && bootLines.length) {
+    body.classList.add('booting');
+    boot.innerHTML = '';
+    var i = 0;
+    function next(){
+      if (i >= bootLines.length) { setTimeout(finishBoot, 240); return; }
+      var p = document.createElement('p');
+      p.textContent = bootLines[i++];
+      boot.appendChild(p);
+      setTimeout(next, 140);
+    }
+    next();
+    setTimeout(finishBoot, 2600);
+  }
+
+  /* live clock (Seoul) */
+  var clock = document.getElementById('clock');
+  function tick(){
+    try {
+      clock.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Seoul' });
+    } catch (e) {
+      var d = new Date();
+      clock.textContent = d.toTimeString().slice(0, 8);
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* commands */
+  var form = document.getElementById('promptForm');
+  var input = document.getElementById('cmdInput');
+  var out = document.getElementById('output');
+
+  var HELP = [
+    'Available commands:',
+    '  help            show this list',
+    '  whoami          one-line bio',
+    '  ls              list projects',
+    '  cat about.txt   slightly longer bio',
+    '  cat stack.txt   tools of the trade',
+    '  date            what time is it here',
+    '  echo <text>     say it back',
+    '  clear           clear the screen',
+    '  sudo            try it',
+    '  exit            leave politely'
+  ];
+  var ABOUT = [
+    'hyunwoo "kaster" lim — creative developer & occasional sysadmin.',
+    '',
+    'I design and build interfaces that are fast, a little strange, and',
+    'pleasant to use. Ten years of freelance, mostly with small studios',
+    'and people who care about details.',
+    '',
+    'This page is the only portfolio. Everything else is hearsay.'
+  ];
+  var STACK = [
+    'TypeScript · Rust · WebGL · CSS (all of it) · Figma · too much tea',
+    '',
+    'recent obsessions: text-mode interfaces, procedural type,',
+    'and keeping a 60 fps page under 20 KB.'
+  ];
+  var LS = [
+    'PERM       NAME               NOTE',
+    'drwxr-xr-x  lumen-audio/       # spatial audio ui — 2025',
+    'drwxr-xr-x  raw-block/         # neo-brutalist design mob — 2024',
+    'drwxr-xr-x  quiet-issue/       # editorial engine — 2024',
+    'drwxr-xr-x  synth-neon/        # night drive radio — 2023'
+  ];
+
+  function line(text, cls){
+    var p = document.createElement('p');
+    p.className = 'out' + (cls ? ' ' + cls : '');
+    p.textContent = text;
+    out.appendChild(p);
+    return p;
+  }
+  function cmdLine(text){
+    var p = document.createElement('p');
+    p.className = 'cmdline';
+    var parts = [
+      ['user', 'guest@kaster'],
+      ['sym', ':'],
+      ['path', '~'],
+      ['sym', '$']
+    ];
+    parts.forEach(function(pair){
+      var s = document.createElement('span');
+      s.className = pair[0];
+      s.textContent = pair[1];
+      p.appendChild(s);
+    });
+    p.appendChild(document.createTextNode(' '));
+    var c = document.createElement('span');
+    c.className = 'cmd';
+    c.textContent = text;
+    p.appendChild(c);
+    out.appendChild(p);
+  }
+
+  function printAll(arr, cls){
+    arr.forEach(function(l){ line(l, cls); });
+  }
+
+  function run(raw){
+    var cmd = raw.trim();
+    if (!cmd) return;
+    var parts = cmd.split(/\s+/);
+    var name = parts.shift().toLowerCase();
+    var arg = parts.join(' ');
+
+    if (name === 'clear') { out.innerHTML = ''; return; }
+
+    cmdLine(cmd);
+
+    if (name === 'help') {
+      printAll(HELP);
+    } else if (name === 'whoami') {
+      line('hyunwoo "kaster" lim — creative developer & occasional sysadmin.');
+    } else if (name === 'ls' || name === 'll') {
+      printAll(LS);
+    } else if (name === 'cat') {
+      var file = arg.toLowerCase();
+      if (file === 'about.txt') { printAll(ABOUT); }
+      else if (file === 'stack.txt') { printAll(STACK); }
+      else if (!file) { line('usage: cat about.txt | stack.txt', 'warn'); }
+      else { line('cat: ' + arg + ': No such file or directory', 'warn'); }
+    } else if (name === 'date') {
+      line(new Date().toString());
+    } else if (name === 'echo') {
+      line(arg);
+    } else if (name === 'sudo') {
+      line('nice try. you are guest, not root.', 'warn');
+      line('(this incident has been logged... in our hearts.)', 'dim');
+    } else if (name === 'exit' || name === 'quit' || name === 'logout') {
+      line('there is no exit. only the ← Index link at the top.', 'dim');
+      line('… but you can close the tab. we won\'t tell.', 'dim');
+    } else if (name === 'hello' || name === 'hi') {
+      line('hello, guest. welcome to tty.sys. type help to look around.');
+    } else if (name === 'ls' ) {
+      printAll(LS);
+    } else {
+      line("command not found: " + name + " — type 'help' for the list", 'warn');
+    }
+
+    var last = out.lastElementChild;
+    if (last && last.scrollIntoView) {
+      last.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    run(input.value);
+    input.value = '';
+    input.focus();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(chip){
+    chip.addEventListener('click', function(){
+      var c = chip.getAttribute('data-cmd');
+      run(c);
+      input.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>

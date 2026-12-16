@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The Quiet Issue — Essays on slowness, objects &amp; attention</title>
+<script>document.documentElement.className += ' js';</script>
+<style>
+  :root{
+    --paper:#f3ede1;
+    --paper-deep:#eae2d2;
+    --ink:#17140f;
+    --body:#2a251d;
+    --rust:#b4472e;
+    --muted:#6c6357;
+    --rule:rgba(23,20,15,.28);
+    --rule-soft:rgba(23,20,15,.14);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Noto Serif CJK KR",Georgia,serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif;
+    --pad:clamp(22px,5vw,56px);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  ::selection{background:var(--rust);color:var(--paper)}
+  a:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+
+  .reveal{will-change:opacity,transform}
+  .js .reveal{opacity:0;transform:translateY(20px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  /* ── Masthead ───────────────────────────── */
+  .masthead{max-width:1200px;margin-inline:auto;padding:clamp(16px,2.4vw,26px) var(--pad) 0}
+  .mh-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--ink);font-family:var(--sans);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .mh-top .back{color:var(--ink);text-decoration:none;padding-bottom:2px;border-bottom:1px solid var(--ink);transition:color .25s,border-color .25s;white-space:nowrap}
+  .mh-top .back:hover{color:var(--rust);border-color:var(--rust)}
+  .masthead-title{margin:clamp(18px,3vw,34px) 0 clamp(14px,2vw,22px);font-family:var(--serif);font-weight:500;font-size:clamp(2.5rem,8.8vw,7.6rem);line-height:.95;letter-spacing:-.025em;text-align:center;text-wrap:balance}
+  .mh-bottom{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px double var(--ink);font-family:var(--sans);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+  /* ── Feature ────────────────────────────── */
+  .feature{max-width:1200px;margin-inline:auto;padding:clamp(28px,4.2vw,54px) var(--pad) clamp(56px,7vw,92px)}
+  .kicker-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 20px;padding-bottom:12px;border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .kicker-row .k{color:var(--rust);font-weight:600}
+  .headline{margin:clamp(18px,2.8vw,32px) 0 clamp(18px,2.4vw,26px);font-family:var(--serif);font-weight:500;font-size:clamp(2.9rem,7.6vw,6.3rem);line-height:.97;letter-spacing:-.032em;text-wrap:balance}
+  .headline em{font-style:italic;color:var(--rust)}
+  .dek{margin:0 0 clamp(22px,3vw,32px);font-family:var(--serif);font-size:clamp(1.08rem,1.65vw,1.42rem);line-height:1.5;color:var(--muted);max-width:47ch;letter-spacing:.002em;text-wrap:pretty}
+  .byline{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;padding:10px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:.66rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .byline strong{color:var(--ink);font-weight:600}
+
+  /* ── Hero figure ────────────────────────── */
+  .hero-art{margin:clamp(26px,3.6vw,44px) 0 0}
+  .art{position:relative;aspect-ratio:16/6;background:#e7ddcb;border:1px solid var(--ink);overflow:hidden}
+  .art>*{position:absolute;display:block}
+  .art .sun{left:13%;top:22%;width:clamp(84px,13vw,160px);aspect-ratio:1;border-radius:50%;background:var(--rust)}
+  .art .arch{right:10%;bottom:0;width:24%;height:68%;background:var(--ink);border-radius:999px 999px 0 0}
+  .art .arch2{right:22%;bottom:0;width:24%;height:46%;background:#c9bca5;border-radius:999px 999px 0 0}
+  .art .line{left:0;right:0;height:1px;background:rgba(23,20,15,.34)}
+  .art .line.l1{top:33.33%}
+  .art .line.l2{top:66.66%}
+  .art .dots{left:0;top:0;bottom:0;width:34%;background-image:radial-gradient(rgba(23,20,15,.32) 1px,transparent 1.1px);background-size:9px 9px;opacity:.5}
+  .art .num{left:38%;top:38%;font-family:var(--serif);font-style:italic;font-size:clamp(1rem,2.2vw,1.8rem);letter-spacing:-.01em;color:var(--ink)}
+  .art .tag{left:3%;bottom:7%;font-family:var(--sans);font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg)}
+  .hero-art figcaption{margin-top:9px;font-family:var(--sans);font-size:.62rem;letter-spacing:.1em;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* ── Body ───────────────────────────────── */
+  .body-grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(210px,.68fr);gap:clamp(28px,5.5vw,76px);align-items:start;margin-top:clamp(34px,5vw,58px)}
+  .body-main{max-width:66ch}
+  .body-main p{margin:0 0 1.45em;font-size:clamp(1.01rem,1.2vw,1.1rem);line-height:1.88;color:var(--body);letter-spacing:.002em}
+  .body-main p.dropcap::first-letter{float:left;font-family:var(--serif);font-weight:500;font-size:5.05em;line-height:.76;padding:.07em .1em 0 0;color:var(--rust)}
+  .pull{margin:clamp(28px,4vw,46px) 0;padding:6px 0 6px clamp(18px,2.4vw,30px);border-left:2px solid var(--rust);font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,2.5vw,2.05rem);line-height:1.36;letter-spacing:-.012em;color:var(--ink);text-wrap:balance}
+  .pull cite{display:block;margin-top:12px;font-family:var(--sans);font-style:normal;font-size:.64rem;letter-spacing:.17em;text-transform:uppercase;color:var(--muted)}
+
+  .margin{position:sticky;top:30px;display:flex;flex-direction:column;gap:clamp(26px,3.4vw,38px)}
+  .note{border-top:1px solid var(--ink);padding-top:13px}
+  .note h4{margin:0 0 9px;font-family:var(--sans);font-size:.62rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+  .note p{margin:0;font-family:var(--sans);font-size:.8rem;line-height:1.75;color:var(--muted)}
+  .note .mnum{display:block;margin-bottom:8px;font-family:var(--serif);font-style:italic;font-size:1.9rem;line-height:1;color:var(--rust)}
+  .note ul{list-style:none;margin:0;padding:0;font-family:var(--sans);font-size:.8rem;line-height:1.5;color:var(--muted)}
+  .note li{padding:8px 0;border-bottom:1px solid var(--rule-soft)}
+  .note li:last-child{border-bottom:0;padding-bottom:0}
+  .note li em{display:block;font-family:var(--serif);font-style:italic;font-size:.86rem;color:var(--body)}
+  .note li span{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase}
+
+  /* ── Inventory ──────────────────────────── */
+  .inventory{max-width:1200px;margin-inline:auto;padding:0 var(--pad) clamp(56px,7vw,92px)}
+  .inv-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 20px;padding:14px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-family:var(--sans);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .inv-head .k{color:var(--rust);font-weight:600}
+  .inv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(22px,4vw,52px);margin-top:clamp(24px,3.4vw,40px)}
+  .inv{border-top:1px solid var(--rule);padding-top:16px}
+  .inv .no{display:block;font-family:var(--serif);font-style:italic;font-size:1.1rem;color:var(--rust);margin-bottom:10px}
+  .inv h3{margin:0 0 10px;font-family:var(--serif);font-weight:500;font-size:clamp(1.15rem,1.7vw,1.42rem);line-height:1.22;letter-spacing:-.012em}
+  .inv p{margin:0;font-family:var(--sans);font-size:.82rem;line-height:1.8;color:var(--muted)}
+
+  /* ── Footer ─────────────────────────────── */
+  footer{max-width:1200px;margin-inline:auto;padding:0 var(--pad) clamp(40px,5vw,60px)}
+  .foot-inner{border-top:4px double var(--ink);padding-top:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 28px;font-family:var(--sans);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .foot-inner a{text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:2px;color:var(--ink);transition:color .25s,border-color .25s}
+  .foot-inner a:hover{color:var(--rust);border-color:var(--rust)}
+  .colophon{width:100%;padding-top:12px;border-top:1px solid var(--rule-soft);font-size:.6rem;letter-spacing:.12em;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 20px}
+  .colophon span:last-child{font-family:var(--serif);font-style:italic;font-size:.8rem;letter-spacing:.02em;text-transform:none}
+
+  @media (max-width:920px){
+    .body-grid{grid-template-columns:1fr;gap:44px}
+    .margin{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+    .note:first-child{grid-column:1/-1}
+    .inv-grid{grid-template-columns:1fr;gap:26px}
+    .art{aspect-ratio:16/8}
+  }
+  @media (max-width:600px){
+    body{font-size:16px}
+    .mh-top>span:last-child{display:none}
+    .masthead-title{font-size:clamp(2.2rem,12vw,3.4rem)}
+    .mh-bottom>span:last-child{display:none}
+    .margin{grid-template-columns:1fr}
+    .art{aspect-ratio:4/3}
+    .art .arch{width:30%;height:56%}
+    .art .arch2{right:34%;width:30%;height:38%}
+    .art .num{left:40%;top:20%}
+    .art .dots{width:44%}
+    .colophon{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+    .js .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mh-top">
+    <span>Vol. 04 — Autumn 2026</span>
+    <a class="back" href="../index.html">← Index</a>
+    <span>Seoul / London</span>
+  </div>
+  <h1 class="masthead-title">The Quiet Issue</h1>
+  <div class="mh-bottom">
+    <span>Essays on slowness, objects &amp; attention</span>
+    <span>No. 04 · Ten quiet pages</span>
+  </div>
+</header>
+
+<article class="feature">
+  <div class="kicker-row">
+    <span class="k">Essay — 12 min read</span>
+    <span>Illustration — Studio Maeum</span>
+  </div>
+
+  <h2 class="headline">In Praise of <em>Slowness</em></h2>
+  <p class="dek">We built a world that answers in milliseconds. Then we wondered why nothing felt like it mattered. A case for doing one thing at a time.</p>
+
+  <div class="byline">
+    <span>By <strong>Elena Park</strong></span>
+    <span>Issue No. 04 — The Slow Manifesto</span>
+  </div>
+
+  <figure class="hero-art reveal">
+    <div class="art" aria-hidden="true">
+      <span class="dots"></span>
+      <span class="line l1"></span>
+      <span class="line l2"></span>
+      <span class="sun"></span>
+      <span class="arch2"></span>
+      <span class="arch"></span>
+      <span class="num">slow, slowly.</span>
+      <span class="tag">Fig. 01 — A morning without notifications</span>
+    </div>
+    <figcaption>
+      <span>Fig. 01 — A morning without notifications.</span>
+      <span>Digital collage, 2026.</span>
+    </figcaption>
+  </figure>
+
+  <div class="body-grid reveal">
+    <div class="body-main">
+      <p class="dropcap">Every morning, before the city has decided what it wants from me, I make tea and do nothing else. It is not a productive act. The kettle is slow. The leaves need three minutes. The cup warms my hands, and for a while I am exactly where I am — in this chair, at this window, watching the light climb the wall.</p>
+
+      <p>We used to call this wasting time. Now we call it a practice, which is a way of admitting that we have to schedule the thing we once did by accident. I have made my peace with that. The calendar reminder is set for 7:10 a.m., and it sounds like a small bell in a quiet room.</p>
+
+      <blockquote class="pull">
+        “Attention is the rarest and purest form of generosity.”
+        <cite>— Simone Weil</cite>
+      </blockquote>
+
+      <p>Slowness is not a speed. It is a way of agreeing to be changed by what you touch. The potter does not hurry the kiln; the reader does not hurry the last line of a paragraph she loves. To give something your full attention is to lend it your time, and time is the only thing we have that cannot be bought back.</p>
+
+      <p>This issue is an argument for the long way around: for letters written by hand and answered late, for a walk without headphones, for a meal that takes the whole evening. Not because speed is bad — it isn't; I am writing this on a laptop that would have astonished my grandmother — but because a life spent only in transit is not yet a life arrived somewhere.</p>
+
+      <p>Begin with one thing. Brew the tea, watch the light, let the phone stay in the other room. The world will still be there when you return — a little quieter, on your terms.</p>
+    </div>
+
+    <aside class="margin" aria-label="Marginalia">
+      <div class="note">
+        <h4>Editor’s note</h4>
+        <p>This essay opens our fourth issue, a collection of ten pieces on doing less, better. Read it slowly, preferably away from a screen.</p>
+      </div>
+      <div class="note">
+        <span class="mnum" aria-hidden="true">01</span>
+        <h4>The 7:10 bell</h4>
+        <p>A reminder to do nothing is still a reminder. Set it anyway, and notice how quickly the day softens around it.</p>
+      </div>
+      <div class="note">
+        <h4>Further reading</h4>
+        <ul>
+          <li><em>The Craftsman</em><span>Richard Sennett</span></li>
+          <li><em>How to Do Nothing</em><span>Jenny Odell</span></li>
+          <li><em>Letters to a Young Poet</em><span>Rainer Maria Rilke</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</article>
+
+<section class="inventory reveal" aria-labelledby="inv-title">
+  <div class="inv-head">
+    <span class="k" id="inv-title">A Slow Inventory</span>
+    <span>Three things worth the wait</span>
+  </div>
+  <div class="inv-grid">
+    <article class="inv">
+      <span class="no">01</span>
+      <h3>A kettle that takes its time</h3>
+      <p>Enamel, one and a half litres, nothing digital. It whistles when it is ready, and it is never in a hurry.</p>
+    </article>
+    <article class="inv">
+      <span class="no">02</span>
+      <h3>A notebook with no grid</h3>
+      <p>Plain pages for people who write letters they do not send. It begins to feel like a diary around page forty.</p>
+    </article>
+    <article class="inv">
+      <span class="no">03</span>
+      <h3>A walk with no destination</h3>
+      <p>Leave the house. Turn where the trees are. Twenty minutes in, you will remember why you needed it.</p>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <span>© 2026 The Quiet Issue</span>
+    <span><a href="../index.html">← Back to the index</a></span>
+    <div class="colophon">
+      <span>Printed in Seoul on uncoated paper · Set in Iowan Old Style &amp; Helvetica</span>
+      <span>서울에서 만든 느린 잡지.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .08, rootMargin: '0px 0px -4% 0px' });
+  els.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>

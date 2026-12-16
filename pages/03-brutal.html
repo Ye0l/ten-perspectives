@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RAW.BLOCK — We make noise, not decks.</title>
+<style>
+  :root{
+    --paper:#f6f1e4;
+    --ink:#0a0a0a;
+    --acid:#d9ff3f;
+    --pink:#ff5ca8;
+    --sky:#6bd5ff;
+    --orange:#ff7a3d;
+    --pad:clamp(16px,4vw,44px);
+    --display:Impact,"Arial Black","Haettenschweiler","Franklin Gothic Bold",sans-serif;
+    --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono","Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background-color:var(--paper);background-image:radial-gradient(rgba(10,10,10,.15) 1.2px,transparent 1.2px);background-size:22px 22px;color:var(--ink);font-family:var(--mono);font-size:16px;line-height:1.6;font-weight:500;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit}
+  ::selection{background:var(--pink);color:var(--ink)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+  /* ── Ticker ─────────────────────────────── */
+  .ticker{background:var(--ink);color:var(--acid);border-bottom:4px solid var(--ink);overflow:hidden;white-space:nowrap;padding:9px 0;font-weight:700;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase}
+  .ticker .track{display:flex;width:max-content;animation:marquee 30s linear infinite;will-change:transform}
+  .ticker span{padding-right:2.2rem;flex:none}
+  @keyframes marquee{to{transform:translateX(-16.6667%)}}
+
+  /* ── Nav ────────────────────────────────── */
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px var(--pad);border-bottom:4px solid var(--ink)}
+  .logo{font-family:var(--display);font-size:1.35rem;line-height:1;letter-spacing:.02em;text-decoration:none;background:var(--ink);color:var(--acid);border:3px solid var(--ink);padding:7px 12px 6px;box-shadow:4px 4px 0 var(--pink);transform:rotate(-2deg)}
+  .logo em{font-style:normal;color:var(--paper)}
+  .links{display:flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .links a{text-decoration:none;padding:6px 10px;border:3px solid transparent;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+  .links a:not(.back):hover{background:var(--acid);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink);transform:translate(-1px,-1px)}
+  .links a.back{background:var(--sky);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink);margin-left:8px}
+  .links a.back:hover{background:var(--pink);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+
+  /* ── Hero ───────────────────────────────── */
+  .hero{padding:clamp(32px,5vw,64px) var(--pad) clamp(42px,6vw,84px);border-bottom:4px solid var(--ink);overflow:hidden}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:clamp(24px,3vw,38px)}
+  .sticker{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border:3px solid var(--ink);padding:7px 12px;box-shadow:4px 4px 0 var(--ink);background:var(--pink);color:var(--ink);white-space:nowrap}
+  .sticker.sky{background:var(--sky)}
+  .sticker.acid{background:var(--acid)}
+  .sticker.orange{background:var(--orange)}
+  .tilt-l{transform:rotate(-1.4deg)}
+  .tilt-r{transform:rotate(1.6deg)}
+  .tilt-l2{transform:rotate(-.5deg)}
+
+  h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(3.5rem,12.6vw,11.8rem);line-height:.85;letter-spacing:.006em;text-transform:uppercase}
+  h1 .row{display:block}
+  h1 .hl{display:inline-block;background:var(--acid);border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:0 .06em .02em;margin:.05em 0;transform:rotate(-1.6deg)}
+  h1 .bang{color:var(--pink)}
+  h1 .outline{display:block;color:transparent;-webkit-text-stroke:3px var(--ink)}
+  @supports not (-webkit-text-stroke:1px #000){h1 .outline{color:var(--ink)}}
+
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,56px);align-items:end;margin-top:clamp(28px,4vw,48px)}
+  .lede{margin:0;font-size:clamp(.92rem,1.15vw,1.04rem);line-height:1.7;max-width:56ch}
+  .lede .ko{color:rgba(10,10,10,.68)}
+  .hero-cta{display:flex;flex-direction:column;align-items:flex-start;gap:14px;justify-self:end}
+  .btn{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--acid);border:3px solid var(--ink);padding:15px 22px;font-family:var(--mono);font-weight:700;font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;box-shadow:7px 7px 0 var(--pink);cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+  .btn span{transition:transform .15s}
+  .btn:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--pink)}
+  .btn:hover span{transform:translateX(4px)}
+  .btn:active{transform:translate(5px,5px);box-shadow:2px 2px 0 var(--pink)}
+  .btn.alt{background:var(--pink);color:var(--ink);box-shadow:7px 7px 0 var(--ink)}
+  .btn.alt:hover{box-shadow:9px 9px 0 var(--ink)}
+  .btn.alt:active{box-shadow:2px 2px 0 var(--ink)}
+  .note{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(10,10,10,.62)}
+
+  /* ── Section heading ────────────────────── */
+  .sec-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:clamp(20px,3vw,34px)}
+  .sec-top h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,5vw,4.2rem);line-height:.9;letter-spacing:.01em;text-transform:uppercase}
+  .sec-top h2 mark{background:var(--pink);color:var(--ink);padding:0 .1em;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);display:inline-block;transform:rotate(-1.2deg)}
+  .sec-top>span{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding-bottom:.5rem}
+
+  /* ── What we do ─────────────────────────── */
+  .what{padding:clamp(50px,7vw,96px) var(--pad);border-bottom:4px solid var(--ink)}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,30px)}
+  .card{border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;min-height:clamp(300px,34vw,420px);transition:transform .2s ease,box-shadow .2s ease}
+  .card:hover{transform:rotate(0) translate(-3px,-3px)!important;box-shadow:14px 14px 0 var(--ink)}
+  .card.c-acid{background:var(--acid)}
+  .card.c-pink{background:var(--pink)}
+  .card.c-sky{background:var(--sky)}
+  .card .num{display:inline-block;width:fit-content;background:var(--ink);color:var(--paper);font-size:.68rem;font-weight:700;letter-spacing:.1em;padding:4px 8px}
+  .card h3{margin:18px 0 14px;font-family:var(--display);font-weight:400;font-size:clamp(2rem,3.8vw,3.3rem);line-height:.92;letter-spacing:.01em;text-transform:uppercase}
+  .card p{margin:0 0 22px;font-size:.84rem;line-height:1.65;max-width:34ch}
+  .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding:0}
+  .card li{font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:2px solid var(--ink);padding:3px 8px;background:rgba(255,255,255,.34)}
+
+  /* ── Work ───────────────────────────────── */
+  .work{padding:clamp(50px,7vw,96px) var(--pad);border-bottom:4px solid var(--ink)}
+  .work-list{list-style:none;margin:0;padding:0;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--ink);background:var(--paper)}
+  .work-list li{border-bottom:4px solid var(--ink)}
+  .work-list li:last-child{border-bottom:0}
+  .work-list a{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,.7fr) 44px;align-items:center;gap:16px;padding:clamp(12px,1.8vw,20px) clamp(14px,2.4vw,28px);text-decoration:none;color:var(--ink);transition:background .14s ease,color .14s ease}
+  .work-list .wy{font-size:.7rem;font-weight:700;letter-spacing:.06em;background:var(--ink);color:var(--paper);padding:5px 8px;text-align:center;justify-self:start;transition:background .14s,color .14s}
+  .work-list .wn{font-family:var(--display);font-size:clamp(1.7rem,4.4vw,3.8rem);line-height:.9;text-transform:uppercase;letter-spacing:.01em}
+  .work-list .wn i{font-style:normal;color:var(--pink);transition:color .14s}
+  .work-list .wc{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;text-align:right}
+  .work-list .wa{justify-self:end;font-size:1.5rem;line-height:1;transition:transform .18s ease}
+  .work-list a:hover,.work-list a:focus-visible{background:var(--ink);color:var(--acid)}
+  .work-list a:hover .wy,.work-list a:focus-visible .wy{background:var(--acid);color:var(--ink)}
+  .work-list a:hover .wn i,.work-list a:focus-visible .wn i{color:var(--pink)}
+  .work-list a:hover .wa,.work-list a:focus-visible .wa{transform:translate(5px,-5px)}
+
+  /* ── Manifesto band ─────────────────────── */
+  .shout-band{position:relative;background:var(--ink);color:var(--paper);padding:clamp(48px,7vw,100px) var(--pad);border-bottom:4px solid var(--ink);overflow:hidden}
+  .shout{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,6.4vw,6.2rem);line-height:.94;letter-spacing:.008em;text-transform:uppercase;max-width:16ch}
+  .shout span{color:var(--acid);display:inline-block;position:relative}
+  .shout span::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.07em;background:var(--pink)}
+  .shout-band .sticker{position:absolute;right:clamp(20px,6vw,90px);top:clamp(22px,4vw,52px);transform:rotate(6deg);box-shadow:6px 6px 0 var(--pink)}
+
+  /* ── CTA ────────────────────────────────── */
+  .cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,5vw,64px);align-items:start;padding:clamp(50px,7vw,96px) var(--pad);border-bottom:4px solid var(--ink)}
+  .kicker{display:inline-block;background:var(--pink);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:5px 10px;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:clamp(14px,2vw,22px);transform:rotate(-1.2deg)}
+  .cta h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(3.2rem,9vw,8.4rem);line-height:.84;letter-spacing:.01em;text-transform:uppercase}
+  .cta h2 .outline{color:transparent;-webkit-text-stroke:3px var(--ink)}
+  @supports not (-webkit-text-stroke:1px #000){.cta h2 .outline{color:var(--ink)}}
+  .cta-right{display:flex;flex-direction:column;align-items:flex-start}
+  .mail{font-family:var(--display);font-size:clamp(1.4rem,3vw,2.6rem);line-height:1;letter-spacing:.02em;text-decoration:none;text-transform:uppercase;border-bottom:5px solid var(--ink);padding-bottom:4px;word-break:break-all;transition:background .15s,box-shadow .15s}
+  .mail:hover{background:var(--acid);box-shadow:4px 4px 0 var(--ink)}
+  .cta-right p{margin:20px 0 26px;font-size:.86rem;line-height:1.7;max-width:40ch}
+  .cta-right .note{margin-top:16px}
+
+  /* ── Footer ─────────────────────────────── */
+  footer{background:var(--ink);color:var(--paper);padding:clamp(36px,5vw,66px) var(--pad) 28px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1fr);gap:26px;align-items:start}
+  .f-logo{font-family:var(--display);font-size:clamp(2.6rem,6vw,5.2rem);line-height:.85;letter-spacing:.02em;color:var(--acid);text-transform:uppercase}
+  .f-logo em{font-style:normal;color:var(--pink)}
+  .f-col{display:flex;flex-direction:column;gap:7px;font-size:.74rem;line-height:1.6;font-weight:500}
+  .f-col strong{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(246,241,228,.5);font-weight:700;margin-bottom:4px}
+  .f-col a{font-weight:700;color:var(--acid);text-decoration:none;border-bottom:2px solid transparent;width:fit-content}
+  .f-col a:hover{color:var(--pink);border-color:var(--pink)}
+  .f-base{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:18px;padding-top:14px;border-top:2px solid rgba(246,241,228,.25);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:rgba(246,241,228,.55)}
+
+  /* ── Responsive ─────────────────────────── */
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:1fr}
+    .hero-cta{justify-self:start}
+    .cards{grid-template-columns:1fr}
+    .card{min-height:0;transform:none!important}
+    .card h3{font-size:clamp(2rem,7vw,3rem)}
+    .cta{grid-template-columns:1fr}
+    footer{grid-template-columns:1fr 1fr}
+    .f-logo{grid-column:1/-1}
+  }
+  @media(max-width:680px){
+    .links a:not(.back){display:none}
+    .work-list a{grid-template-columns:minmax(0,1fr) 34px;row-gap:8px}
+    .work-list .wy{grid-column:1/2;grid-row:1}
+    .work-list .wn{grid-column:1/2;grid-row:2}
+    .work-list .wc{grid-column:1/2;grid-row:3;text-align:left}
+    .work-list .wa{grid-column:2/3;grid-row:1/4;align-self:center}
+    .shout-band .sticker{position:static;display:inline-block;margin-top:26px;transform:rotate(-2deg)}
+    footer{grid-template-columns:1fr}
+    .f-base{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.001ms!important}
+    .ticker .track{animation:none;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+    <span>RAW.BLOCK ★ NO BORING WEBSITES ★ BRAND NOISE ★ WEB CHAOS ★ PRINT RIOT ★ SINCE 2019 ★ NO TEMPLATES ★</span>
+  </div>
+</div>
+
+<nav class="nav">
+  <a class="logo" href="#top">RAW<em>.BLOCK</em></a>
+  <div class="links">
+    <a href="#what">What</a>
+    <a href="#work">Work</a>
+    <a href="#shout">Shout</a>
+    <a class="back" href="../index.html">← Index</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-tags">
+    <span class="sticker tilt-l">EST. 2019 — SEOUL / BERLIN</span>
+    <span class="sticker sky tilt-r">100% HUMAN, 0% TEMPLATE</span>
+  </div>
+
+  <h1>
+    <span class="row">WE MAKE</span>
+    <span class="row"><span class="hl">NOISE<span class="bang">!</span></span></span>
+    <span class="row outline">NOT DECKS.</span>
+  </h1>
+
+  <div class="hero-grid">
+    <p class="lede">RAW.BLOCK is an independent design mob. We build brands that bite, websites that refuse to whisper, and print that ends up on your wall whether you planned it or not.<br><span class="ko" lang="ko">예쁘게 포장된 평범함 대신, 기억에 남는 소란을 만듭니다.</span></p>
+    <div class="hero-cta">
+      <a class="btn" href="#work">See the chaos <span aria-hidden="true">→</span></a>
+      <span class="note">* No stock photos. No lorem ipsum. No mercy.</span>
+    </div>
+  </div>
+</header>
+
+<section class="what" id="what">
+  <div class="sec-top">
+    <h2>What we <mark>do</mark></h2>
+    <span>(03 things, done loudly)</span>
+  </div>
+  <div class="cards">
+    <article class="card c-acid tilt-l2">
+      <span class="num">01</span>
+      <h3>Brand<br>Noise</h3>
+      <p>Identity systems with a pulse. Names, logos, voice, colour — a brand that refuses to behave in a good way.</p>
+      <ul><li>Strategy</li><li>Identity</li><li>Art Direction</li></ul>
+    </article>
+    <article class="card c-pink tilt-r">
+      <span class="num">02</span>
+      <h3>Web<br>Chaos</h3>
+      <p>Sites with opinions. Fast, weird, accessible, and impossible to scroll past without remembering.</p>
+      <ul><li>Design</li><li>Front-end</li><li>Motion</li></ul>
+    </article>
+    <article class="card c-sky tilt-l">
+      <span class="num">03</span>
+      <h3>Print<br>Riot</h3>
+      <p>Posters, zines, packaging, stickers. Ink on paper, glue on walls, no quiet corners.</p>
+      <ul><li>Posters</li><li>Packaging</li><li>Zines</li></ul>
+    </article>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="sec-top">
+    <h2>Selected <mark>chaos</mark></h2>
+    <span>(2019 — 2026)</span>
+  </div>
+  <ol class="work-list">
+    <li>
+      <a href="#top">
+        <span class="wy">2025</span>
+        <span class="wn">Brutal Brew<i>.</i></span>
+        <span class="wc">Coffee label &amp; storefront</span>
+        <span class="wa" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="wy">2024</span>
+        <span class="wn">Loud Matter<i>.</i></span>
+        <span class="wc">Exhibition identity</span>
+        <span class="wa" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="wy">2024</span>
+        <span class="wn">Off-Grid Festival<i>.</i></span>
+        <span class="wc">Poster series, 40 sheets</span>
+        <span class="wa" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="wy">2023</span>
+        <span class="wn">Screaming Type<i>.</i></span>
+        <span class="wc">Typeface &amp; specimen</span>
+        <span class="wa" aria-hidden="true">↗</span>
+      </a>
+    </li>
+    <li>
+      <a href="#top">
+        <span class="wy">2022</span>
+        <span class="wn">No. 404<i>.</i></span>
+        <span class="wc">Annual report, honestly</span>
+        <span class="wa" aria-hidden="true">↗</span>
+      </a>
+    </li>
+  </ol>
+</section>
+
+<section class="shout-band">
+  <p class="shout">If it looks like <span>everything</span> else, it's just background noise.</p>
+  <span class="sticker acid">LOUD ★ PROUD</span>
+</section>
+
+<section class="cta" id="shout">
+  <div>
+    <span class="kicker">GOT A PROJECT?</span>
+    <h2>Shout<br><span class="outline">at us.</span></h2>
+  </div>
+  <div class="cta-right">
+    <a class="mail" href="mailto:hello@rawblock.studio">hello@rawblock.studio</a>
+    <p>Tell us what you're making. We reply within 48 hours, usually louder than you expect. Budgets from small to unreasonable.</p>
+    <a class="btn alt" href="mailto:hello@rawblock.studio">Start something <span aria-hidden="true">→</span></a>
+    <span class="note">* We do not do "clean minimal" unless we really like you.</span>
+  </div>
+</section>
+
+<footer>
+  <div class="f-logo">RAW<em>.</em>BLOCK</div>
+  <div class="f-col">
+    <strong>Where</strong>
+    <span>Seoul — 성수동, 연무장길</span>
+    <span>Berlin — Kreuzberg, Oranienstr.</span>
+  </div>
+  <div class="f-col">
+    <strong>Elsewhere</strong>
+    <a href="../index.html">← Back to index</a>
+    <a href="mailto:hello@rawblock.studio">hello@rawblock.studio</a>
+    <span>Instagram — @raw.block</span>
+  </div>
+  <div class="f-base">
+    <span>© 2026 RAW.BLOCK. All rights reserved. Obviously.</span>
+    <span>Hand-coded, over-caffeinated.</span>
+  </div>
+</footer>
+
+</body>
+</html>
